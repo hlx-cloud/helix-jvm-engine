@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Build & Publish Release Distribution
+  build-jvm:
+    name: Build JVM Release Artifacts
     runs-on: ubuntu-latest
 
     steps:
@@ -28,15 +28,80 @@ jobs:
         run: |
           mvn clean package -DskipTests -B
 
-      - name: Create GitHub Release and Upload Distribution Assets
-        uses: softprops/action-gh-release@v3
+      - name: Upload JVM Artifacts
+        uses: actions/upload-artifact@v7
         with:
-          name: "Helix Scripting Engine v1.0.0-SNAPSHOT"
-          body_path: RELEASE_NOTES.md
-          files: |
+          name: helix-jvm-artifacts
+          path: |
             engine-core/target/*-bin.zip
             engine-core/target/*.jar
             engine-agent/target/*.jar
+          retention-days: 7
+
+  build-native:
+    name: Build Native Binary (${{ matrix.artifact }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: helix-native-linux-amd64
+          - os: ubuntu-24.04-arm
+            artifact: helix-native-linux-aarch64
+          - os: macos-latest
+            artifact: helix-native-darwin-aarch64
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up GraalVM JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'graalvm'
+          cache: maven
+
+      - name: Build Native Binary (-Pnative)
+        run: |
+          mvn install -Pnative -DskipTests -pl engine-core -am -B
+          cp engine-core/target/helix-native "engine-core/target/${{ matrix.artifact }}"
+
+      - name: Upload Native Binary Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: "engine-core/target/${{ matrix.artifact }}"
+          retention-days: 7
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-jvm, build-native]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Download All Release Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release and Upload Distribution Assets
+        run: |
+          mkdir -p flat-assets
+          find release-assets -type f -exec mv -t flat-assets {} +
+          ls -lh flat-assets
+
+      - name: Publish Release Assets
+        uses: softprops/action-gh-release@v3
+        with:
+          name: "Helix JVM Engine ${{ github.ref_name }}"
+          body_path: RELEASE_NOTES.md
+          files: flat-assets/*
           draft: false
           prerelease: false
         env:
