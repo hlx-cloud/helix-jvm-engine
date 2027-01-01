@@ -2,6 +2,8 @@ name: Helix Automated Release Packaging
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -9,8 +11,49 @@ permissions:
   contents: write
 
 jobs:
+  resolve-release:
+    name: Resolve Release Tag
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.resolve.outputs.should_release }}
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Determine release tag from ref or RELEASE_NOTES.md
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "Triggered by tag push: $TAG"
+            exit 0
+          fi
+
+          TAG="$(head -n 1 RELEASE_NOTES.md | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?' | head -n 1 || true)"
+          if [[ -z "$TAG" ]]; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "No version tag found in RELEASE_NOTES.md header; skipping release."
+            exit 0
+          fi
+
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists; skipping."
+          else
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "New release detected on main: $TAG"
+          fi
+
   build-jvm:
     name: Build JVM Release Artifacts
+    needs: [resolve-release]
+    if: needs.resolve-release.outputs.should_release == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -40,6 +83,8 @@ jobs:
 
   build-native:
     name: Build Native Binary (${{ matrix.artifact }})
+    needs: [resolve-release]
+    if: needs.resolve-release.outputs.should_release == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -77,7 +122,8 @@ jobs:
 
   publish-release:
     name: Publish GitHub Release
-    needs: [build-jvm, build-native]
+    needs: [resolve-release, build-jvm, build-native]
+    if: needs.resolve-release.outputs.should_release == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -90,7 +136,7 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Create GitHub Release and Upload Distribution Assets
+      - name: Flatten Release Assets
         run: |
           mkdir -p flat-assets
           find release-assets -type f -exec mv -t flat-assets {} +
@@ -99,7 +145,9 @@ jobs:
       - name: Publish Release Assets
         uses: softprops/action-gh-release@v3
         with:
-          name: "Helix JVM Engine ${{ github.ref_name }}"
+          tag_name: ${{ needs.resolve-release.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "Helix JVM Engine ${{ needs.resolve-release.outputs.tag }}"
           body_path: RELEASE_NOTES.md
           files: flat-assets/*
           draft: false
