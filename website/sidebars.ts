@@ -26,6 +26,8 @@ const sidebars: SidebarsConfig = {
         'architecture-and-internals/tiered-cache-internals',
         'architecture-and-internals/classloader-hierarchy',
         'architecture-and-internals/ml-inference-and-adaptive-optimization',
+        'architecture-and-internals/hardware-vectorization',
+        'architecture-and-internals/aot-compilation-and-polyglot',
       ],
     },
     {
@@ -46,6 +48,9 @@ const sidebars: SidebarsConfig = {
         'core-guides/adaptive-ast-optimizer',
         'core-guides/capability-sandbox',
         'core-guides/cryptographic-audit-trail',
+        'core-guides/simd-batch-evaluation',
+        'core-guides/graalvm-native-image',
+        'core-guides/polyglot-rule-extensions',
       ],
     },
     {

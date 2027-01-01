@@ -52,6 +52,10 @@ Authorization: Bearer <jwt-token>
 | **Models**   | `GET` | `/api/v1/models/{name}` | `ADMIN`, `OPERATOR`, `DATA_SCIENTIST`, `ENGINEER` | Retrieves detailed metadata, version history, file sizes, and input schemas for a model. |
 | **Models**   | `PUT` | `/api/v1/models/{name}/activate` | `ADMIN` | Activates a specific model version and broadcasts cluster-wide hot-swap event via Redis. |
 | **Models**   | `DELETE` | `/api/v1/models/{name}/versions/{version}` | `ADMIN` | Deletes specific model version from database registry and underlying filesystem storage. |
+| **Batch (SIMD)** | `GET` | `/api/v1/batch/capabilities` | `ENGINEER`, `ADMIN`, `VIEWER` | Reports Panama Vector API SIMD support status, vector species metadata, lane count, and max batch size. |
+| **Batch (SIMD)** | `POST` | `/api/v1/batch/evaluate` | `ENGINEER`, `ADMIN` | Evaluates a compiled rule over a batch of contexts via `BatchDispatcher` (`simd` or `scalar` fallback). |
+| **Runtime** | `GET` | `/api/v1/runtime/profile` | Public | Reports active distribution (`jvm` vs `native`), GraalVM version, installed Truffle guest languages, and JVM version. |
+| **Polyglot** | `POST` | `/api/v1/polyglot/validate` | `ENGINEER`, `ADMIN` | Validates a Python, JavaScript, or Ruby snippet inside a sandboxed Truffle context prior to rule submission. |
 
 ---
 
@@ -607,6 +611,87 @@ Configure these properties in `microprofile-config.properties`, container enviro
 
 ---
 
+## Hardware Vectorization & Batch API (`/api/v1/batch`)
+
+`BatchEvaluationResource` exposes Panama Vector API capability probing and vectorized batch rule evaluation:
+
+```bash
+# Probe worker SIMD capabilities
+curl -s -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/helix-cortex/api/v1/batch/capabilities
+
+# Evaluate a batch of contexts through BatchDispatcher
+curl -s -X POST http://localhost:8080/helix-cortex/api/v1/batch/evaluate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ruleName": "high-value-order",
+    "ruleVersion": "1.0.0",
+    "contexts": [
+      {"amount": 1500.0, "riskScore": 0.2},
+      {"amount": 120.0, "riskScore": 0.9}
+    ]
+  }'
+```
+
+**Response (`200 OK` — `SIMDBatchResponse`):**
+```json
+{
+  "results": [true, false],
+  "executionTimeNanos": 18400,
+  "evaluationMode": "simd"
+}
+```
+
+## Runtime Distribution Profile (`/api/v1/runtime/profile`)
+
+`RuntimeProfileResource` is an unauthenticated endpoint reporting active distribution mode (`jvm` or `native`), GraalVM version, installed Truffle guest languages, and JVM version (`HELIX_DISTRIBUTION` environment variable in Docker setups):
+
+```bash
+curl -s http://localhost:8080/helix-cortex/api/v1/runtime/profile
+```
+
+```json
+{
+  "distribution": "jvm",
+  "graalvmVersion": "n/a",
+  "polyglotEnabled": true,
+  "enabledGuestLanguages": ["js", "python"],
+  "jvmVersion": "21.0.5+11-LTS"
+}
+```
+
+## Polyglot Script Validation (`/api/v1/polyglot/validate`)
+
+`PolyglotResource` evaluates Python, JavaScript, or Ruby snippets inside a sandboxed Truffle context with no host bindings (`200 OK` valid, `400` unsupported language, `408` timeout, `422` sandbox/syntax/runtime violation):
+
+```bash
+curl -s -X POST http://localhost:8080/helix-cortex/api/v1/polyglot/validate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"language": "python", "sourceCode": "21 * 2", "timeoutMs": 500}'
+```
+
+```json
+{
+  "valid": true,
+  "returnType": "Integer",
+  "timedOut": false
+}
+```
+
+### Phase 5 Runtime Configuration (`microprofile-config.properties`)
+
+| Property | Default | Description |
+| :--- | :--- | :--- |
+| `helix.batch.max-batch-size` | `500` | Maximum number of input contexts accepted per batch evaluation request. |
+| `helix.simd.enabled` | `true` | Enables Panama Vector API SIMD dispatch (falls back to scalar if unavailable). |
+| `helix.polyglot.enabled` | `false` | Enables embedded Truffle guest-language evaluation (`python`, `js`, `ruby`). |
+| `helix.polyglot.pool.size` | `4` | Number of pre-warmed sandboxed `Context` instances maintained per guest language. |
+| `helix.polyglot.timeout.ms` | `500` | Default CPU/wall-clock execution timeout in milliseconds for polyglot validation. |
+
+---
+
 ## Related Documentation & Cross-Links
 
 - [System Architecture & Integration Flow](architecture-integration) - Architectural overview of Helix Cortex BCE layers and rule compilation pipeline.
@@ -617,3 +702,8 @@ Configure these properties in `microprofile-config.properties`, container enviro
 - [ONNX Model Inference Guide](../core-guides/onnx-model-inference) - In-process ONNX Runtime evaluation, `ML()` rule grammar, and session pooling.
 - [Adaptive AST Optimizer](../core-guides/adaptive-ast-optimizer) - Cost-to-failure branch reordering and reinforcement learning policy guidance.
 - [ML Inference & Adaptive Optimization Architecture](../architecture-and-internals/ml-inference-and-adaptive-optimization) - Deep-dive into model execution, tensor layouts, and RL-guided AST clause reordering.
+- [SIMD Batch Rule Evaluation](../core-guides/simd-batch-evaluation) - Panama Vector API batching, off-heap `MemorySegment` layout, and `GET /api/v1/batch/capabilities`.
+- [GraalVM Native Image Distribution](../core-guides/graalvm-native-image) - Dual JVM/native distribution, `-Pnative` builds, and `GET /api/v1/runtime/profile`.
+- [Polyglot Rule Extensions](../core-guides/polyglot-rule-extensions) - Sandboxed Python, JavaScript, and Ruby rule expressions and `POST /api/v1/polyglot/validate`.
+- [Hardware Vectorization Internals](../architecture-and-internals/hardware-vectorization) - AST vectorizability classifier, stride loop, and JMH benchmarking methodology.
+- [AOT Compilation & Truffle Polyglot Architecture](../architecture-and-internals/aot-compilation-and-polyglot) - `NativeImageFeature`, `SubstrateBytecodeExecutor`, and Truffle context pooling.
