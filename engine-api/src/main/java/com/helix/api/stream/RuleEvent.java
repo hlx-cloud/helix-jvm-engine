@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.api.stream;
 
 import com.helix.api.ExecutionContext;
