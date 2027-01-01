@@ -35,7 +35,7 @@ jobs:
             -Dexec.mainClass="com.helix.experiments.benchmarks.BenchmarkRunner" | tee benchmark-results.txt
 
       - name: Upload JMH Benchmark Results Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: jmh-benchmark-results
