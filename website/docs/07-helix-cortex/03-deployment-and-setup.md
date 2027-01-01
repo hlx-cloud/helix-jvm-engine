@@ -16,7 +16,7 @@ The simplest way to run Helix Cortex and its dependencies locally is via Docker 
 
 ```bash
 # Clone the repository
-git clone https://github.com/7amo10/helix-cortex.git
+git clone https://github.com/hlx-cloud/helix-cortex.git
 cd helix-cortex
 
 # Copy and configure environment variables
