@@ -66,7 +66,7 @@
         <jline.version>3.25.1</jline.version>
         <jedis.version>5.1.2</jedis.version>
         <disruptor.version>3.4.4</disruptor.version>
-        <kafka.version>3.7.0</kafka.version>
+        <kafka.version>4.2.2</kafka.version>
         <onnxruntime.version>1.19.2</onnxruntime.version>
 
         <!-- Maven Plugin Versions -->
