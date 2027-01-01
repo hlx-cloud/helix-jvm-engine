@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.core.stream.kafka;
 
 import org.apache.kafka.clients.consumer.ConsumerConfig;

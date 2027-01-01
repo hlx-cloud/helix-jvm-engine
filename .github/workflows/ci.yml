@@ -82,3 +82,28 @@ jobs:
           name: ${{ matrix.artifact }}
           path: engine-core/target/helix-native*
           retention-days: 7
+
+  license-headers:
+    name: license-headers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Verify SPDX Apache-2.0 headers
+        run: |
+          MISSING="$(find . -name '*.java' -not -path '*/target/*' -exec grep -L 'SPDX-License-Identifier: Apache-2.0' {} + || true)"
+          if [ -n "$MISSING" ]; then
+            echo "Files missing SPDX-License-Identifier: Apache-2.0:"
+            echo "$MISSING"
+            exit 1
+          fi
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Run Dependency Review
+        uses: actions/dependency-review-action@v4

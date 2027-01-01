@@ -7,10 +7,10 @@ const config: Config = {
   tagline: 'High-Throughput Dynamic Bytecode Compilation, JVM Profiling & Low-Latency Execution',
   favicon: 'img/favicon.ico',
 
-  url: 'https://7amo10.github.io',
+  url: 'https://hlx-cloud.github.io',
   baseUrl: '/helix-jvm-engine/',
 
-  organizationName: '7amo10',
+  organizationName: 'hlx-cloud',
   projectName: 'helix-jvm-engine',
 
   onBrokenLinks: 'throw',
@@ -49,7 +49,7 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           routeBasePath: 'docs',
-          editUrl: 'https://github.com/7amo10/helix-jvm-engine/tree/main/website/',
+          editUrl: 'https://github.com/hlx-cloud/helix-jvm-engine/tree/main/website/',
         },
         blog: false,
         theme: {
@@ -111,7 +111,7 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://github.com/7amo10/helix-jvm-engine',
+          href: 'https://github.com/hlx-cloud/helix-jvm-engine',
           label: 'GitHub',
           position: 'right',
         },
@@ -163,11 +163,11 @@ const config: Config = {
           items: [
             {
               label: 'GitHub Repository',
-              href: 'https://github.com/7amo10/helix-jvm-engine',
+              href: 'https://github.com/hlx-cloud/helix-jvm-engine',
             },
             {
               label: 'Releases',
-              href: 'https://github.com/7amo10/helix-jvm-engine/releases',
+              href: 'https://github.com/hlx-cloud/helix-jvm-engine/releases',
             },
             {
               label: 'Javadoc Site',
