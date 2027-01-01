@@ -31,7 +31,7 @@ jobs:
           mvn javadoc:aggregate -DskipTests -B
 
       - name: Upload Build Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: helix-build-artifacts
@@ -76,7 +76,7 @@ jobs:
           mvn test-compile failsafe:integration-test failsafe:verify -pl engine-core -Dit.test=NativeBinaryIT -B
 
       - name: Upload Native Binary Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ${{ matrix.artifact }}
