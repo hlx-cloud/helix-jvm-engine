@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.profiler;
 
 import com.helix.profiler.async.AsyncProfilerIntegration;

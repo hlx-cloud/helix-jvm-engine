@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.api;
 
 import java.util.Collections;
@@ -40,6 +41,24 @@ public class ExecutionContext {
      */
     public Optional<Object> getVariable(String name) {
         return Optional.ofNullable(this.variables.get(name));
+    }
+
+    /**
+     * Retrieves a double value from the execution context in a single pass without boxing.
+     * If the variable is absent, null, or not a Number, returns Double.NaN.
+     *
+     * @param name the variable name
+     * @return double value, or Double.NaN if absent or non-numeric
+     */
+    public double getDouble(String name) {
+        if (name == null) {
+            return Double.NaN;
+        }
+        Object val = this.variables.get(name);
+        if (val instanceof Number n) {
+            return n.doubleValue();
+        }
+        return Double.NaN;
     }
 
     /**

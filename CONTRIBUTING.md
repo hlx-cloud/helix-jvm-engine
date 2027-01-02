@@ -18,7 +18,7 @@ Please maintain a professional, courteous, and constructive environment in all i
 - **Version Control:** Git.
 
 ### 2. Fork and Branching Model
-- Fork the official repository `7amo10/helix-jvm-engine`.
+- Fork the official repository `hlx-cloud/helix-jvm-engine`.
 - Create a feature or bugfix branch off `develop`:
   ```bash
   git checkout develop

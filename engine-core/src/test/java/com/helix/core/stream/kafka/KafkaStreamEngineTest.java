@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.core.stream.kafka;
 
 import com.helix.api.CompiledRule;
@@ -120,7 +121,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         TopicPartition tp0 = new TopicPartition("orders", 0);
         TopicPartition tp1 = new TopicPartition("orders", 1);
@@ -199,7 +200,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         TopicPartition tp = new TopicPartition("sensor-stream", 0);
         mockConsumer.updateBeginningOffsets(Map.of(tp, 0L));
@@ -254,7 +255,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         TopicPartition tp = new TopicPartition("commit-topic", 0);
         mockConsumer.updateBeginningOffsets(Map.of(tp, 0L));
@@ -289,7 +290,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         TopicPartition tp = new TopicPartition("async-commit-topic", 0);
         mockConsumer.updateBeginningOffsets(Map.of(tp, 0L));
@@ -323,7 +324,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         TopicPartition tp = new TopicPartition("none-commit-topic", 0);
         mockConsumer.updateBeginningOffsets(Map.of(tp, 0L));
@@ -360,7 +361,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         TopicPartition tp = new TopicPartition("events", 0);
         mockConsumer.updateBeginningOffsets(Map.of(tp, 0L));
@@ -396,7 +397,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         KafkaStreamEngine engine = new KafkaStreamEngine(config, mockConsumer, mockProducer);
 
@@ -431,7 +432,7 @@ class KafkaStreamEngineTest {
                 .build();
 
         MockConsumer<String, byte[]> mockConsumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
-        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, new StringSerializer(), new ByteArraySerializer());
+        MockProducer<String, byte[]> mockProducer = new MockProducer<>(true, null, new StringSerializer(), new ByteArraySerializer());
 
         TopicPartition tp = new TopicPartition("rebalance-topic", 0);
         mockConsumer.updateBeginningOffsets(Map.of(tp, 0L));

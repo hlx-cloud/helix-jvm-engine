@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.experiments.benchmarks;
 
 import org.openjdk.jmh.runner.Runner;
@@ -16,7 +17,7 @@ public class BenchmarkRunner {
             if (args != null && args.length > 0 && !args[0].isBlank()) {
                 includePattern = args[0];
             } else {
-                includePattern = "CompilationBenchmark|L4CacheBenchmark|DisruptorStreamingBenchmark|OnnxInferenceBenchmark|AdaptiveOptimizerBenchmark|SandboxOverheadBenchmark|AuditHashingBenchmark";
+                includePattern = "CompilationBenchmark|L4CacheBenchmark|DisruptorStreamingBenchmark|OnnxInferenceBenchmark|AdaptiveOptimizerBenchmark|SandboxOverheadBenchmark|AuditHashingBenchmark|SIMDBatchBenchmark|VectorizabilityClassifierBenchmark|ColumnExtractorBenchmark|NativeImageStartupBenchmark|PolyglotContextPoolBenchmark";
             }
         }
 
@@ -27,6 +28,7 @@ public class BenchmarkRunner {
         Options opt = new OptionsBuilder()
                 .include(includePattern)
                 .forks(forks)
+                .jvmArgsAppend("--enable-preview", "--add-modules=jdk.incubator.vector")
                 .warmupIterations(warmup)
                 .measurementIterations(measurement)
                 .build();

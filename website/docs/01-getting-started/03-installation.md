@@ -50,11 +50,11 @@ dependencies {
 
 ## 2. Standalone Binary Distribution ZIP
 
-Download the pre-packaged binary archive from the [GitHub Releases](https://github.com/7amo10/helix-jvm-engine/releases):
+Download the pre-packaged binary archive from the [GitHub Releases](https://github.com/hlx-cloud/helix-jvm-engine/releases):
 
 ```bash
 # 1. Download distribution package
-wget https://github.com/7amo10/helix-jvm-engine/releases/download/v1.0.0-SNAPSHOT/helix-jvm-engine-1.0.0-SNAPSHOT-bin.zip
+wget https://github.com/hlx-cloud/helix-jvm-engine/releases/download/v1.0.0-SNAPSHOT/helix-jvm-engine-1.0.0-SNAPSHOT-bin.zip
 
 # 2. Extract archive
 unzip helix-jvm-engine-1.0.0-SNAPSHOT-bin.zip

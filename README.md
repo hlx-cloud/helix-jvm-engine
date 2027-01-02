@@ -4,7 +4,7 @@
   <p><strong>A high-performance, dynamic rule compilation engine with deep JVM profiling, classloader isolation, and reactive TUI diagnostics.</strong></p>
 
   <p>
-    <a href="https://github.com/7amo10/helix-jvm-engine/actions"><img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="Build Status"/></a>
+    <a href="https://github.com/hlx-cloud/helix-jvm-engine/actions"><img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="Build Status"/></a>
     <a href="https://jdk.java.net/17/"><img src="https://img.shields.io/badge/JDK-17%2B-blue.svg" alt="Java Version"/></a>
     <a href="https://maven.apache.org/"><img src="https://img.shields.io/badge/Maven-3.8%2B-orange.svg" alt="Maven"/></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"/></a>
@@ -102,7 +102,7 @@ graph TD
 Clone the repository and compile all submodules:
 
 ```bash
-git clone https://github.com/7amo10/helix-jvm-engine.git
+git clone https://github.com/hlx-cloud/helix-jvm-engine.git
 cd helix-jvm-engine
 mvn clean package -DskipTests
 ```

@@ -11,7 +11,7 @@
 
     <name>Helix - Parent</name>
     <description>Parent POM for Helix JVM Scripting Engine and Profiler</description>
-    <url>https://github.com/7amo10/helix-jvm-engine</url>
+    <url>https://github.com/hlx-cloud/helix-jvm-engine</url>
 
     <licenses>
         <license>
@@ -30,9 +30,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/7amo10/helix-jvm-engine.git</connection>
-        <developerConnection>scm:git:ssh://github.com:7amo10/helix-jvm-engine.git</developerConnection>
-        <url>https://github.com/7amo10/helix-jvm-engine</url>
+        <connection>scm:git:git://github.com/hlx-cloud/helix-jvm-engine.git</connection>
+        <developerConnection>scm:git:ssh://github.com:hlx-cloud/helix-jvm-engine.git</developerConnection>
+        <url>https://github.com/hlx-cloud/helix-jvm-engine</url>
     </scm>
 
     <modules>
@@ -41,6 +41,7 @@
         <module>engine-core</module>
         <module>engine-agent</module>
         <module>engine-experiments</module>
+        <module>engine-maven-plugin</module>
     </modules>
 
     <properties>
@@ -54,18 +55,18 @@
         <bytebuddy.version>1.14.9</bytebuddy.version>
         <asm.version>9.5</asm.version>
         <caffeine.version>3.1.8</caffeine.version>
-        <jackson.version>2.15.2</jackson.version>
+        <jackson.version>2.18.11</jackson.version>
         <slf4j.version>2.0.9</slf4j.version>
-        <logback.version>1.4.11</logback.version>
+        <logback.version>1.4.12</logback.version>
         <junit.jupiter.version>5.10.0</junit.jupiter.version>
         <jmh.version>1.37</jmh.version>
         <jol.version>0.17</jol.version>
         <picocli.version>4.7.5</picocli.version>
         <lanterna.version>3.1.1</lanterna.version>
-        <jline.version>3.25.1</jline.version>
+        <jline.version>3.30.15</jline.version>
         <jedis.version>5.1.2</jedis.version>
         <disruptor.version>3.4.4</disruptor.version>
-        <kafka.version>3.7.0</kafka.version>
+        <kafka.version>4.2.2</kafka.version>
         <onnxruntime.version>1.19.2</onnxruntime.version>
 
         <!-- Maven Plugin Versions -->
@@ -79,6 +80,8 @@
         <maven.assembly.plugin.version>3.6.0</maven.assembly.plugin.version>
         <spotbugs.plugin.version>4.7.3.5</spotbugs.plugin.version>
         <exec.maven.plugin.version>3.1.1</exec.maven.plugin.version>
+        <native.maven.plugin.version>0.10.2</native.maven.plugin.version>
+        <graalvm.sdk.version>23.1.2</graalvm.sdk.version>
     </properties>
 
     <dependencyManagement>
@@ -96,7 +99,12 @@
             </dependency>
             <dependency>
                 <groupId>org.jline</groupId>
-                <artifactId>jline</artifactId>
+                <artifactId>jline-terminal</artifactId>
+                <version>${jline.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jline</groupId>
+                <artifactId>jline-reader</artifactId>
                 <version>${jline.version}</version>
             </dependency>
 
@@ -201,6 +209,33 @@
                 <version>${junit.jupiter.version}</version>
                 <scope>test</scope>
             </dependency>
+
+            <!-- GraalVM Native Build Tools -->
+            <dependency>
+                <groupId>org.graalvm.buildtools</groupId>
+                <artifactId>native-maven-plugin</artifactId>
+                <version>${native.maven.plugin.version}</version>
+                <type>maven-plugin</type>
+            </dependency>
+
+            <!-- GraalVM Truffle Polyglot -->
+            <dependency>
+                <groupId>org.graalvm.polyglot</groupId>
+                <artifactId>polyglot</artifactId>
+                <version>${graalvm.sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.graalvm.polyglot</groupId>
+                <artifactId>js-community</artifactId>
+                <version>${graalvm.sdk.version}</version>
+                <type>pom</type>
+            </dependency>
+            <dependency>
+                <groupId>org.graalvm.polyglot</groupId>
+                <artifactId>python-community</artifactId>
+                <version>${graalvm.sdk.version}</version>
+                <type>pom</type>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -238,7 +273,7 @@
                     <artifactId>maven-failsafe-plugin</artifactId>
                     <version>${maven.failsafe.plugin.version}</version>
                     <configuration>
-                        <argLine>--enable-preview</argLine>
+                        <argLine>--enable-preview --add-modules=jdk.incubator.vector</argLine>
                     </configuration>
                     <executions>
                         <execution>
@@ -303,7 +338,12 @@
                         <quiet>true</quiet>
                         <additionalOptions>
                             <additionalOption>--enable-preview</additionalOption>
+                            <additionalOption>--add-modules</additionalOption>
+                            <additionalOption>jdk.incubator.vector</additionalOption>
                         </additionalOptions>
+                        <additionalJOptions>
+                            <additionalJOption>--add-modules=jdk.incubator.vector</additionalJOption>
+                        </additionalJOptions>
                     </configuration>
                 </plugin>
                 <!-- Source Plugin for Attaching Sources -->
@@ -326,6 +366,13 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
                     <version>${maven.assembly.plugin.version}</version>
+                </plugin>
+
+                <!-- GraalVM Native Image Plugin -->
+                <plugin>
+                    <groupId>org.graalvm.buildtools</groupId>
+                    <artifactId>native-maven-plugin</artifactId>
+                    <version>${native.maven.plugin.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -357,4 +404,35 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>native</id>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.graalvm.buildtools</groupId>
+                            <artifactId>native-maven-plugin</artifactId>
+                            <version>${native.maven.plugin.version}</version>
+                            <configuration>
+                                <imageName>helix-native</imageName>
+                                <mainClass>com.helix.HelixApplication</mainClass>
+                                <buildArgs>
+                                    <buildArg>--no-fallback</buildArg>
+                                    <buildArg>--enable-preview</buildArg>
+                                    <buildArg>--add-modules=jdk.incubator.vector</buildArg>
+                                    <buildArg>-H:+AllowDeprecatedBuilderClassesOnImageClasspath</buildArg>
+                                    <buildArg>-H:ConfigurationFileDirectories=${project.basedir}/src/main/resources/META-INF/native-image</buildArg>
+                                    <buildArg>-Dlogback.configurationFile=logback-native.xml</buildArg>
+                                    <buildArg>--initialize-at-build-time=com.helix.core.nativeimage.NativeImageFeature,com.helix.core.batch.SimdCapabilityProbe,org.slf4j,ch.qos.logback,ai.onnxruntime</buildArg>
+                                    <buildArg>--initialize-at-run-time=org.graalvm.polyglot</buildArg>
+                                </buildArgs>
+                            </configuration>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
+        </profile>
+    </profiles>
 </project>

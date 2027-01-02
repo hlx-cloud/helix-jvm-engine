@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.core.parser;
 
 import com.helix.core.parser.ast.AstVisitor;
@@ -185,6 +186,17 @@ public class TypeChecker implements AstVisitor<Class<?>> {
             }
         }
 
+        return Double.class;
+    }
+
+    @Override
+    public Class<?> visit(com.helix.core.parser.ast.PolyglotExpressionNode node) {
+        if (node.getLanguage() == null || node.getLanguage().isBlank()) {
+            throw new RuntimeException(new TypeMismatchException("PolyglotExpressionNode requires a guest language"));
+        }
+        if (node.getSource() == null || node.getSource().isBlank()) {
+            throw new RuntimeException(new TypeMismatchException("PolyglotExpressionNode requires non-blank guest source"));
+        }
         return Double.class;
     }
 

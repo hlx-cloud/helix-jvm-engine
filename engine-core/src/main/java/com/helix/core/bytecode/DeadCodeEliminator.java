@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.core.bytecode;
 
 import com.helix.core.parser.ast.AstVisitor;
@@ -116,6 +117,11 @@ public class DeadCodeEliminator implements AstVisitor<ExpressionNode> {
 
     @Override
     public ExpressionNode visit(com.helix.core.parser.ast.OnnxInferenceNode node) {
+        return node;
+    }
+
+    @Override
+    public ExpressionNode visit(com.helix.core.parser.ast.PolyglotExpressionNode node) {
         return node;
     }
 }

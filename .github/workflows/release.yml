@@ -2,6 +2,8 @@ name: Helix Automated Release Packaging
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -9,13 +11,54 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Build & Publish Release Distribution
+  resolve-release:
+    name: Resolve Release Tag
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.resolve.outputs.should_release }}
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Determine release tag from ref or RELEASE_NOTES.md
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "Triggered by tag push: $TAG"
+            exit 0
+          fi
+
+          TAG="$(head -n 1 RELEASE_NOTES.md | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?' | head -n 1 || true)"
+          if [[ -z "$TAG" ]]; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "No version tag found in RELEASE_NOTES.md header; skipping release."
+            exit 0
+          fi
+
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists; skipping."
+          else
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "New release detected on main: $TAG"
+          fi
+
+  build-jvm:
+    name: Build JVM Release Artifacts
+    needs: [resolve-release]
+    if: needs.resolve-release.outputs.should_release == 'true'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -28,15 +71,85 @@ jobs:
         run: |
           mvn clean package -DskipTests -B
 
-      - name: Create GitHub Release and Upload Distribution Assets
-        uses: softprops/action-gh-release@v2
+      - name: Upload JVM Artifacts
+        uses: actions/upload-artifact@v7
         with:
-          name: "Helix Scripting Engine v1.0.0-SNAPSHOT"
-          body_path: RELEASE_NOTES.md
-          files: |
+          name: helix-jvm-artifacts
+          path: |
             engine-core/target/*-bin.zip
             engine-core/target/*.jar
             engine-agent/target/*.jar
+          retention-days: 7
+
+  build-native:
+    name: Build Native Binary (${{ matrix.artifact }})
+    needs: [resolve-release]
+    if: needs.resolve-release.outputs.should_release == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: helix-native-linux-amd64
+          - os: ubuntu-24.04-arm
+            artifact: helix-native-linux-aarch64
+          - os: macos-latest
+            artifact: helix-native-darwin-aarch64
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up GraalVM JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'graalvm'
+          cache: maven
+
+      - name: Build Native Binary (-Pnative)
+        run: |
+          mvn install -Pnative -DskipTests -pl engine-core -am -B
+          cp engine-core/target/helix-native "engine-core/target/${{ matrix.artifact }}"
+
+      - name: Upload Native Binary Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: "engine-core/target/${{ matrix.artifact }}"
+          retention-days: 7
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [resolve-release, build-jvm, build-native]
+    if: needs.resolve-release.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Download All Release Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Flatten Release Assets
+        run: |
+          mkdir -p flat-assets
+          find release-assets -type f -exec mv -t flat-assets {} +
+          ls -lh flat-assets
+
+      - name: Publish Release Assets
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.resolve-release.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "Helix JVM Engine ${{ needs.resolve-release.outputs.tag }}"
+          body_path: RELEASE_NOTES.md
+          files: flat-assets/*
           draft: false
           prerelease: false
         env:

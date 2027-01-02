@@ -1,0 +1,27 @@
+{
+  "resources": {
+    "includes": [
+      {
+        "pattern": "\\Qlogback.xml\\E"
+      },
+      {
+        "pattern": "\\Qlogback-native.xml\\E"
+      },
+      {
+        "pattern": "models/.*\\.onnx$"
+      },
+      {
+        "pattern": "META-INF/services/.*"
+      },
+      {
+        "pattern": "META-INF/native-image/.*"
+      },
+      {
+        "pattern": "org/jline/.*"
+      },
+      {
+        "pattern": "ai/onnxruntime/native/.*"
+      }
+    ]
+  }
+}

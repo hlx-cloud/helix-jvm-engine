@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.core.bytecode;
 
 import com.helix.api.ExecutionContext;
@@ -88,12 +89,54 @@ public class AstEvaluator implements AstVisitor<Object> {
             case MULTIPLY -> evaluateArithmetic(left, right, "*");
             case DIVIDE -> evaluateArithmetic(left, right, "/");
             case MODULO -> evaluateArithmetic(left, right, "%");
-            case GREATER_THAN -> compare(left, right) > 0;
-            case GREATER_EQUAL -> compare(left, right) >= 0;
-            case LESS_THAN -> compare(left, right) < 0;
-            case LESS_EQUAL -> compare(left, right) <= 0;
-            case EQUAL -> Objects.equals(left, right);
-            case NOT_EQUAL -> !Objects.equals(left, right);
+            case GREATER_THAN -> {
+                if (left instanceof Number n1 && right instanceof Number n2) {
+                    double d1 = n1.doubleValue();
+                    double d2 = n2.doubleValue();
+                    yield !Double.isNaN(d1) && !Double.isNaN(d2) && d1 > d2;
+                }
+                yield compare(left, right) > 0;
+            }
+            case GREATER_EQUAL -> {
+                if (left instanceof Number n1 && right instanceof Number n2) {
+                    double d1 = n1.doubleValue();
+                    double d2 = n2.doubleValue();
+                    yield !Double.isNaN(d1) && !Double.isNaN(d2) && d1 >= d2;
+                }
+                yield compare(left, right) >= 0;
+            }
+            case LESS_THAN -> {
+                if (left instanceof Number n1 && right instanceof Number n2) {
+                    double d1 = n1.doubleValue();
+                    double d2 = n2.doubleValue();
+                    yield !Double.isNaN(d1) && !Double.isNaN(d2) && d1 < d2;
+                }
+                yield compare(left, right) < 0;
+            }
+            case LESS_EQUAL -> {
+                if (left instanceof Number n1 && right instanceof Number n2) {
+                    double d1 = n1.doubleValue();
+                    double d2 = n2.doubleValue();
+                    yield !Double.isNaN(d1) && !Double.isNaN(d2) && d1 <= d2;
+                }
+                yield compare(left, right) <= 0;
+            }
+            case EQUAL -> {
+                if (left instanceof Number n1 && right instanceof Number n2) {
+                    double d1 = n1.doubleValue();
+                    double d2 = n2.doubleValue();
+                    yield !Double.isNaN(d1) && !Double.isNaN(d2) && d1 == d2;
+                }
+                yield Objects.equals(left, right);
+            }
+            case NOT_EQUAL -> {
+                if (left instanceof Number n1 && right instanceof Number n2) {
+                    double d1 = n1.doubleValue();
+                    double d2 = n2.doubleValue();
+                    yield Double.isNaN(d1) || Double.isNaN(d2) || d1 != d2;
+                }
+                yield !Objects.equals(left, right);
+            }
             case AND, OR -> throw new IllegalStateException("Handled above");
         };
     }
@@ -290,5 +333,10 @@ public class AstEvaluator implements AstVisitor<Object> {
         if ("fraud".equalsIgnoreCase(model) || model.contains("fraud")) return 0.88;
         if ("risk".equalsIgnoreCase(model)) return 0.05;
         return Math.abs(model.hashCode() % 100) / 100.0;
+    }
+
+    @Override
+    public Object visit(com.helix.core.parser.ast.PolyglotExpressionNode node) {
+        return com.helix.core.polyglot.PolyglotExecutor.evaluate(node.getLanguage(), node.getSource(), context);
     }
 }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.helix.core.sandbox;
 
 import com.helix.api.sandbox.CapabilityPolicy;
@@ -140,6 +141,11 @@ public class CapabilityPolicyEnforcer implements AstVisitor<Void> {
 
     @Override
     public Void visit(OnnxInferenceNode node) {
+        return null;
+    }
+
+    @Override
+    public Void visit(PolyglotExpressionNode node) {
         return null;
     }
 
