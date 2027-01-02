@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkhelix_docs)?globalThis.webpackChunkhelix_docs:globalThis.webpackChunkhelix_docs=[]).push([[3672],{73672(s,i,e){e.d(i,{ascii:()=>n});var h=e(85143),l=e(94858);function n(s,i,e){const n=new h.H(0,0,e.styleCells);return l.m(n,0,0,i.text),n.ownership?.finish(0,0,[]),n.toString()}}}]);

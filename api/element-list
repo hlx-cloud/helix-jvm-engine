@@ -15,6 +15,7 @@ com.helix.cli.output
 com.helix.cli.repl
 com.helix.cli.ui
 com.helix.core
+com.helix.core.batch
 com.helix.core.bytecode
 com.helix.core.cache
 com.helix.core.cache.l4
@@ -23,8 +24,10 @@ com.helix.core.debug
 com.helix.core.events
 com.helix.core.executor
 com.helix.core.ml
+com.helix.core.nativeimage
 com.helix.core.parser
 com.helix.core.parser.ast
+com.helix.core.polyglot
 com.helix.core.reorder
 com.helix.core.sandbox
 com.helix.core.stream.disruptor
@@ -37,6 +40,7 @@ com.helix.experiments.jit
 com.helix.experiments.layout
 com.helix.experiments.metaspace
 com.helix.experiments.safepoint
+com.helix.maven
 com.helix.profiler.async
 com.helix.profiler.flamegraph
 com.helix.profiler.flamegraph.ui
